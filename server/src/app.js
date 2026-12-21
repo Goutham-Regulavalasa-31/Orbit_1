@@ -75,7 +75,7 @@ app.get("/health", (_req, res) => {
 // ── API routes ────────────────────────────────────────────────────────────
 app.use("/api/v1", apiLimiter, router);
 
-if (process.env.NODE_ENV === "production") {
+if (process.env.NODE_ENV === "production" && !process.env.VERCEL) {
   const dist = fileURLToPath(new URL("../../client/dist", import.meta.url));
   const index = fileURLToPath(new URL("../../client/dist/index.html", import.meta.url));
   app.use(express.static(dist));

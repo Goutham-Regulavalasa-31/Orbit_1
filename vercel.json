@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "fluid": true,
+  "installCommand": "npm --prefix server ci --omit=dev && npm --prefix client ci",
+  "buildCommand": "VITE_VERCEL_DEPLOYMENT=1 npm --prefix client run build",
+  "outputDirectory": "client/dist",
+  "regions": ["bom1"],
+  "rewrites": [
+    { "source": "/api/orbit/socket.io/:path*", "destination": "/api/orbit" },
+    { "source": "/api/v1/:path*", "destination": "/api/orbit" },
+    { "source": "/health", "destination": "/api/orbit" },
+    { "source": "/((?!api/|assets/|.*\\.).*)", "destination": "/index.html" }
+  ]
+}

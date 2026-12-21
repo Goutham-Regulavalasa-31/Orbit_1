@@ -40,6 +40,7 @@ const SocketBridge = () => {
   const setAccessToken = useAuthStore((s) => s.setAccessToken);
   const connect = useSocketStore((s) => s.connect);
   const disconnect = useSocketStore((s) => s.disconnect);
+  const socket = useSocketStore((s) => s.socket);
 
   // On a hard page load, `isAuthenticated`/`user` survive in sessionStorage
   // but `accessToken` is intentionally not persisted (see useAuthStore) —
@@ -71,6 +72,38 @@ const SocketBridge = () => {
       disconnect();
     }
   }, [isAuthenticated, accessToken, connect, disconnect]);
+
+  useEffect(() => {
+    if (!socket) return;
+
+    let hasConnected = socket.connected;
+    let refreshing = false;
+    const onConnect = () => {
+      if (hasConnected) void queryClient.invalidateQueries();
+      hasConnected = true;
+    };
+    const onConnectError = async (error) => {
+      if (!error.message.startsWith("AUTH_EXPIRED:") || refreshing) return;
+      refreshing = true;
+      try {
+        const response = await authService.refreshToken();
+        if (useSocketStore.getState().socket === socket) {
+          setAccessToken(response.data.accessToken);
+        }
+      } catch {
+        // The next authenticated HTTP request handles an expired session.
+      } finally {
+        refreshing = false;
+      }
+    };
+
+    socket.on("connect", onConnect);
+    socket.on("connect_error", onConnectError);
+    return () => {
+      socket.off("connect", onConnect);
+      socket.off("connect_error", onConnectError);
+    };
+  }, [socket, setAccessToken]);
 
   return null;
 };

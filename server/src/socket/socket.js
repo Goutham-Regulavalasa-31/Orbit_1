@@ -15,7 +15,7 @@ import { User } from "../models/User.model.js";
 let io = null;
 
 // ── Initialise (called once in server.js) ─────────────────────────────────────
-export const initIO = (httpServer) => {
+export const initIO = (httpServer, options = {}) => {
   io = new Server(httpServer, {
     cors: {
       origin: process.env.CORS_ORIGIN || false,
@@ -27,6 +27,7 @@ export const initIO = (httpServer) => {
     // Ping every 25 s; disconnect if no pong within 60 s
     pingInterval: 25_000,
     pingTimeout: 60_000,
+    ...options,
   });
 
   // ── Handshake auth middleware ─────────────────────────────────────────────

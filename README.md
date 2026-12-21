@@ -1,5 +1,23 @@
 # Orbit deployment
 
+## Vercel staging
+
+Import the repository root as a Vercel project and use Node.js 24. The checked-in
+configuration builds Vite as static assets and routes the API and WebSocket
+endpoint to the same Node.js function in Mumbai. Set the Preview environment
+variables `MONGODB_URI`, `MONGODB_DB_NAME=orbit_staging`,
+`ACCESS_TOKEN_SECRET`, and `REFRESH_TOKEN_SECRET`. Add the Cloudinary and
+Gemini settings for the features you plan to test. Leave the frontend API and
+socket URLs unset so both use the deployment origin.
+
+Use a protected preview deployment. Socket.IO uses MongoDB change streams and
+a TTL-indexed `socket_events` collection for delivery between function instances.
+Vercel limits function request bodies to 4.5 MB, including multipart overhead.
+Use small files for staging and verify the upload size requirements before a
+public launch.
+
+## Standalone Node deployment
+
 Use Node.js 24 LTS. Build from the repository root.
 
 ```sh

@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { io } from "socket.io-client";
 
+const vercelBuild = import.meta.env.VITE_VERCEL_DEPLOYMENT === "1";
+
 const useSocketStore = create((set, get) => ({
   socket: null,
   isConnected: false,
@@ -8,19 +10,21 @@ const useSocketStore = create((set, get) => ({
   connect: (token) => {
     const currentSocket = get().socket;
 
-    // 1. If we already have a healthy socket, do nothing.
-    if (currentSocket?.connected) return;
+    if (currentSocket?.connected) {
+      currentSocket.auth = { token };
+      return;
+    }
 
     // 2. If a broken socket exists, nuke it before starting fresh
     if (currentSocket) {
         currentSocket.disconnect();
     }
 
-    // FIX: Re-added "polling" so your browser stops blocking the connection!
     const newSocket = io(import.meta.env.VITE_SOCKET_URL, {
       auth: { token },
       withCredentials: true,
-      transports: ["polling", "websocket"], 
+      path: vercelBuild ? "/api/orbit/socket.io" : "/socket.io",
+      transports: vercelBuild ? ["websocket"] : ["polling", "websocket"],
     });
 
     newSocket.on("connect", () => {
