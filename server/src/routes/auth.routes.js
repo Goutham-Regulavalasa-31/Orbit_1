@@ -17,15 +17,15 @@ const router = Router();
 
 const registerSchema = z.object({
   name: z
-    .string({ required_error: "Name is required" })
+    .string({ error: (issue) => issue.input === undefined ? "Name is required" : undefined })
     .min(2, "Name must be at least 2 characters")
     .max(60, "Name cannot exceed 60 characters")
     .trim(),
   email: z
-    .string({ required_error: "Email is required" })
+    .string({ error: (issue) => issue.input === undefined ? "Email is required" : undefined })
     .email("Please enter a valid email address"),
   password: z
-    .string({ required_error: "Password is required" })
+    .string({ error: (issue) => issue.input === undefined ? "Password is required" : undefined })
     .min(8, "Password must be at least 8 characters")
     .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
     .regex(/[0-9]/, "Password must contain at least one number"),
@@ -35,10 +35,10 @@ const registerSchema = z.object({
 
 const loginSchema = z.object({
   email: z
-    .string({ required_error: "Email is required" })
+    .string({ error: (issue) => issue.input === undefined ? "Email is required" : undefined })
     .email("Please enter a valid email address"),
   password: z
-    .string({ required_error: "Password is required" })
+    .string({ error: (issue) => issue.input === undefined ? "Password is required" : undefined })
     .min(1, "Password is required"),
 });
 

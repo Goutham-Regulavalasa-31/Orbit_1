@@ -59,10 +59,9 @@ const userSchema = new Schema(
 );
 
 // ── Pre-save hook: hash password whenever it is modified ─────────────────
-userSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) return next();
+userSchema.pre("save", async function () {
+  if (!this.isModified("password")) return;
   this.password = await bcrypt.hash(this.password, 12);
-  next();
 });
 
 // ── Instance method: compare a plain-text candidate to the stored hash ───

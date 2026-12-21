@@ -18,7 +18,7 @@ let io = null;
 export const initIO = (httpServer) => {
   io = new Server(httpServer, {
     cors: {
-      origin: process.env.CORS_ORIGIN,
+      origin: process.env.CORS_ORIGIN || false,
       credentials: true,
       methods: ["GET", "POST"],
     },

@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { existsSync } from "node:fs";
 import app from "./src/app.js";
 import connectDB from "./src/config/db.js";
 
@@ -6,6 +7,20 @@ import connectDB from "./src/config/db.js";
 import { initIO } from "./src/socket/socket.js";
 
 const PORT = process.env.PORT ?? 5000;
+
+if (process.env.NODE_ENV === "production") {
+  const missing = ["MONGODB_URI", "ACCESS_TOKEN_SECRET", "REFRESH_TOKEN_SECRET"]
+    .filter((key) => !process.env[key]?.trim());
+  if (missing.length) throw new Error(`Missing configuration: ${missing.join(", ")}`);
+  const { ACCESS_TOKEN_SECRET, REFRESH_TOKEN_SECRET } = process.env;
+  if (ACCESS_TOKEN_SECRET.length < 32 || REFRESH_TOKEN_SECRET.length < 32 ||
+      ACCESS_TOKEN_SECRET === REFRESH_TOKEN_SECRET) {
+    throw new Error("Configure two distinct token secrets of at least 32 characters.");
+  }
+  if (!existsSync(new URL("../client/dist/index.html", import.meta.url))) {
+    throw new Error("Build the frontend before starting Orbit in production.");
+  }
+}
 
 // ── Boot sequence: connect DB first, then start HTTP server ──────────────
 connectDB()

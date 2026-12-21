@@ -1,4 +1,5 @@
 import express from "express";
+import { fileURLToPath } from "node:url";
 import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
@@ -9,9 +10,17 @@ import router from "./routes/index.js";
 import { errorHandler } from "./middleware/error.middleware.js";
 
 const app = express();
+const trustedProxy = process.env.TRUST_PROXY?.trim();
+if (trustedProxy) app.set("trust proxy", trustedProxy);
 
 // ── Security headers ──────────────────────────────────────────────────────
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      imgSrc: ["'self'", "data:", "blob:", "https://res.cloudinary.com"],
+    },
+  },
+}));
 
 // ── Rate limiting — throttle abusive/scripted traffic on the API surface ──
 // 100 requests per 15 minutes per IP. Scoped to /api/v1 only (below), so
@@ -32,7 +41,7 @@ const apiLimiter = rateLimit({
 // ── CORS — restrict to the configured client origin ──────────────────────
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN,
+    origin: process.env.CORS_ORIGIN || false,
     credentials: true, // Required for HTTP-only cookies
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
@@ -65,6 +74,17 @@ app.get("/health", (_req, res) => {
 
 // ── API routes ────────────────────────────────────────────────────────────
 app.use("/api/v1", apiLimiter, router);
+
+if (process.env.NODE_ENV === "production") {
+  const dist = fileURLToPath(new URL("../../client/dist", import.meta.url));
+  const index = fileURLToPath(new URL("../../client/dist/index.html", import.meta.url));
+  app.use(express.static(dist));
+  app.get("*", (req, res, next) => {
+    if (/^\/(?:api|socket\.io)(?:\/|$)/.test(req.path) ||
+        req.path.includes(".") || !req.accepts("html")) return next();
+    res.sendFile(index);
+  });
+}
 
 // ── 404 — catch-all for unmatched routes ─────────────────────────────────
 app.use((_req, res) => {

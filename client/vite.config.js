@@ -15,36 +15,13 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
+      "/socket.io": {
+        target: "http://localhost:5000",
+        ws: true,
+      },
       "/api": {
         target: "http://localhost:5000",
         changeOrigin: true,
-      },
-    },
-  },
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          // Core React runtime
-          "vendor-react": ["react", "react-dom", "react-router-dom"],
-          // Animation library (largest single dep)
-          "vendor-framer": ["framer-motion"],
-          // Server state management
-          "vendor-query": ["@tanstack/react-query", "@tanstack/react-query-devtools"],
-          // Radix UI primitives
-          "vendor-radix": [
-            "@radix-ui/react-avatar",
-            "@radix-ui/react-dialog",
-            "@radix-ui/react-dropdown-menu",
-            "@radix-ui/react-label",
-            "@radix-ui/react-slot",
-            "@radix-ui/react-toast",
-          ],
-          // Utilities
-          "vendor-utils": ["axios", "zustand", "zod", "clsx", "tailwind-merge", "class-variance-authority"],
-          // Form handling
-          "vendor-forms": ["react-hook-form", "@hookform/resolvers"],
-        },
       },
     },
   },

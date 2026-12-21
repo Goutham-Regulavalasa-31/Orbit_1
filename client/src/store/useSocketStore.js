@@ -17,7 +17,7 @@ const useSocketStore = create((set, get) => ({
     }
 
     // FIX: Re-added "polling" so your browser stops blocking the connection!
-    const newSocket = io(import.meta.env.VITE_SOCKET_URL ?? "http://localhost:5000", {
+    const newSocket = io(import.meta.env.VITE_SOCKET_URL, {
       auth: { token },
       withCredentials: true,
       transports: ["polling", "websocket"], 
