@@ -13,6 +13,7 @@ let retryCount = 0;
  */
 const connectDB = async () => {
   const uri = process.env.MONGODB_URI;
+  const dbName = process.env.MONGODB_DB_NAME?.trim() || "orbit";
 
   if (!uri) {
     console.error("❌  MONGODB_URI is not defined in environment variables.");
@@ -37,7 +38,7 @@ const connectDB = async () => {
   const attemptConnection = async () => {
     try {
       await mongoose.connect(uri, {
-        dbName: "orbit",
+        dbName,
       });
     } catch (error) {
       if (retryCount < MAX_RETRIES) {
